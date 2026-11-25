@@ -3,6 +3,7 @@ import { caricaClassifica, caricaClassificaCostruttori } from "./classifiche.js"
 import { caricaCalendario } from "./calendario.js";
 import { caricaSimulatore, simulaMondiale } from "./simulatore.js";
 import { caricaHome } from "./home.js";
+import { inizializzaLingua } from "./lingua.js";
 window.cambiaPagina = cambiaPagina;
 window.mostraClassifica = mostraClassifica;
 window.simulaMondiale = simulaMondiale;
@@ -52,6 +53,7 @@ function configuraTema() {
 }
 
 async function inizializzaSito() {
+    inizializzaLingua();
     preparaSelettoreStagione();
     configuraTema();
     cambiaPagina("home");

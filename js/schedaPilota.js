@@ -47,6 +47,8 @@ const loghiScuderie = new Map([
     ["rbf1team", "2026racingbullslogowhite.avif"],
     ["racingbulls", "2026racingbullslogowhite.avif"],
     ["redbull", "2026redbullracinglogowhite.avif"],
+    ["redbullracing", "2026redbullracinglogowhite.avif"],
+    ["oracleredbullracing", "2026redbullracinglogowhite.avif"],
     ["astonmartin", "2026astonmartinlogowhite.avif"],
     ["williams", "2026williamslogowhite.avif"],
     ["audi", "2026audilogowhite.avif"],
@@ -99,13 +101,19 @@ export function creaElementoScuderia(nome, anno, constructorId = "") {
     etichetta.textContent = nome || "N/D";
 
     if (logo) {
+        const corniceLogo = document.createElement("span");
         const immagine = document.createElement("img");
-        immagine.className = "logo-scuderia";
+        const logoMonocromatico = logo.endsWith("logowhite.avif");
+        corniceLogo.className = "logo-scuderia";
+        immagine.className = logoMonocromatico
+            ? "logo-scuderia-immagine logo-scuderia-bianco"
+            : "logo-scuderia-immagine";
         immagine.src = `assets/logos/${logo}`;
         immagine.alt = "";
         immagine.title = `Logo ${nome}`;
         immagine.loading = "lazy";
-        contenitore.appendChild(immagine);
+        corniceLogo.appendChild(immagine);
+        contenitore.appendChild(corniceLogo);
     }
 
     contenitore.appendChild(etichetta);

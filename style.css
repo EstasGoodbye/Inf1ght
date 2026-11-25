@@ -81,7 +81,8 @@ nav {
     font-size: 0.88rem;
 }
 
-#stagione {
+#stagione,
+#lingua {
     min-width: 90px;
     min-height: 38px;
     margin: 0;
@@ -214,12 +215,9 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-#classifiche {
-    max-width: 1080px;
-    margin: 0 auto;
-}
-
-#home {
+#classifiche,
+#home,
+#simulatore {
     max-width: 1080px;
     margin: 0 auto;
 }
@@ -520,11 +518,6 @@ button:focus-visible {
     text-align: right;
 }
 
-#simulatore {
-    max-width: 1080px;
-    margin: 0 auto;
-}
-
 #simulatore > h3 {
     margin-top: 28px;
 }
@@ -743,13 +736,30 @@ tbody tr:last-child td {
 }
 
 .logo-scuderia {
+    display: inline-flex;
     width: 54px;
     height: 30px;
     padding: 4px 7px;
-    border: 1px solid rgb(255 255 255 / 10%);
+    border: 1px solid var(--colore-bordo);
     border-radius: 6px;
-    background-color: #202228;
+    background-color: var(--colore-superficie);
+}
+
+.logo-scuderia-immagine {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+}
+
+.logo-scuderia-bianco {
+    filter: invert(1);
+    mix-blend-mode: multiply;
+}
+
+#fonteRisultatiGara {
+    margin: 8px 0 0;
+    font-size: 0.75rem;
 }
 
 #listaGare {
@@ -965,6 +975,7 @@ tbody tr:last-child td {
     }
 
     #stagione,
+    #lingua,
     #cambiaTema {
         min-height: 36px;
         font-size: 0.84rem;
@@ -1067,6 +1078,11 @@ tbody tr:last-child td {
     border-color: #64552f;
     border-left-color: #c99724;
     background: linear-gradient(110deg, #332f23, var(--colore-superficie));
+}
+
+[data-tema="scuro"] .logo-scuderia-bianco {
+    filter: none;
+    mix-blend-mode: screen;
 }
 
 [data-tema="scuro"] .anno-evento-storico {

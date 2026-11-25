@@ -5,6 +5,7 @@ import {
     creaCollegamentoPilotaOpenF1,
     creaElementoScuderia
 } from "./schedaPilota.js";
+import { getLingua } from "./lingua.js";
 
 const openF1SessionNames = {
     practice1: ["Practice 1"],
@@ -36,7 +37,7 @@ function formattaTempoGiro(secondi) {
 
 async function trovaSessioneOpenF1(anno, sessione, sessioneProgrammata, gara) {
     if (anno < 2023) {
-        throw new Error("OpenF1 offre risultati storici a partire dalla stagione 2023.");
+        return null;
     }
 
     const nomiSessione = openF1SessionNames[sessione];
@@ -95,7 +96,7 @@ async function caricaClassificaOpenF1(anno, sessione, sessioneProgrammata, gara,
     const sessioneOpenF1 = await trovaSessioneOpenF1(anno, sessione, sessioneProgrammata, gara);
 
     if (!sessioneOpenF1) {
-        throw new Error("OpenF1 non ha dati per questa sessione o questo weekend.");
+        return false;
     }
 
     const chiaveSessione = sessioneOpenF1.session_key;
@@ -125,11 +126,7 @@ async function caricaClassificaOpenF1(anno, sessione, sessioneProgrammata, gara,
         return (Number(seconda.number_of_laps) || 0) - (Number(prima.number_of_laps) || 0);
     });
 
-    aggiungiMessaggio(
-        tabella,
-        "Risultati classificati da OpenF1 (fonte alternativa).",
-        mostraPunti ? 5 : 4
-    );
+    impostaFonteRisultati("OpenF1");
 
     for (const risultato of risultatiOrdinati) {
         const pilota = pilotiPerNumero.get(risultato.driver_number);
@@ -164,7 +161,7 @@ async function caricaClassificaOpenF1(anno, sessione, sessioneProgrammata, gara,
 async function caricaTempiGiroOpenF1(anno, sessione, sessioneProgrammata, gara, tabella) {
     const sessioneOpenF1 = await trovaSessioneOpenF1(anno, sessione, sessioneProgrammata, gara);
     if (!sessioneOpenF1) {
-        throw new Error("OpenF1 non ha dati per questa sessione o questo weekend.");
+        return false;
     }
 
     const chiaveSessione = sessioneOpenF1.session_key;
@@ -192,14 +189,10 @@ async function caricaTempiGiroOpenF1(anno, sessione, sessioneProgrammata, gara, 
         prima.lap_duration - seconda.lap_duration
     );
     if (!risultati.length) {
-        throw new Error("OpenF1 non ha tempi sul giro validi per questa sessione.");
+        return false;
     }
 
-    aggiungiMessaggio(
-        tabella,
-        "OpenF1: ordine per miglior giro, non classifica ufficiale.",
-        4
-    );
+    impostaFonteRisultati("OpenF1");
     for (const [indice, giro] of risultati.entries()) {
         const pilota = pilotiPerNumero.get(giro.driver_number);
         const riga = document.createElement("tr");
@@ -221,6 +214,13 @@ async function caricaTempiGiroOpenF1(anno, sessione, sessioneProgrammata, gara, 
         riga.append(posizione, nome, scuderia, tempo);
         tabella.appendChild(riga);
     }
+    return true;
+}
+
+function impostaFonteRisultati(fonte) {
+    const elemento = document.getElementById("fonteRisultatiGara");
+    elemento.textContent = `Fonte dei risultati: ${fonte}`;
+    elemento.hidden = false;
 }
 
 export async function caricaCalendario(anno) {
@@ -328,7 +328,7 @@ export async function caricaCalendario(anno) {
         const localita = document.createElement("p");
         localita.textContent = `Località: ${gara.Circuit.Location.locality}, ${gara.Circuit.Location.country}`;
         const data = document.createElement("p");
-        data.textContent = `Data: ${dataGara.toLocaleDateString("it-IT")}`;
+        data.textContent = `Data: ${dataGara.toLocaleDateString(getLingua() === "en" ? "en-GB" : "it-IT")}`;
         const statoGara = document.createElement("p");
         statoGara.textContent = `Stato: ${stato}`;
         elemento.append(titolo, circuito, localita, data, statoGara);
@@ -370,6 +370,10 @@ export async function apriDettaglioGara(anno, gara) {
             select.add(new Option(sessione.etichetta, sessione.valore));
         });
 
+    if (Number(anno) < 2023) {
+        select.value = "results";
+    }
+
     select.onchange = function() {
         caricaRisultatiSessione(anno, gara.round, select.value, gara);
     };
@@ -393,10 +397,13 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
         "sprintqualifying"
     ];
     let tabella = document.getElementById("risultatiGara");
+    const fonteRisultati = document.getElementById("fonteRisultatiGara");
     let mostraPunti = !sessioniSenzaRisultati.includes(sessione) && sessione !== "qualifying";
     document.getElementById("intestazionePunti").hidden = !mostraPunti;
 
     tabella.innerHTML = "";
+    fonteRisultati.replaceChildren();
+    fonteRisultati.hidden = true;
     const dataSessione = sessioneProgrammata?.date || garaSelezionata?.date;
     const sessioneFutura = dataSessione &&
         new Date(`${dataSessione}T00:00:00`) > new Date(new Date().toDateString());
@@ -405,7 +412,7 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
         let sessioneNome = document.querySelector(`#sessioneGara option[value="${sessione}"]`).textContent;
         let orario = sessioneProgrammata
             ? new Date(`${sessioneProgrammata.date}T${sessioneProgrammata.time || "00:00:00Z"}`)
-                .toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" })
+                .toLocaleString(getLingua() === "en" ? "en-GB" : "it-IT", { dateStyle: "long", timeStyle: "short" })
             : "";
         let dettaglio = orario ? ` Orario: ${orario} (ora locale).` : "";
         if (sessioneFutura) {
@@ -413,7 +420,7 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
             return;
         }
         try {
-            const risultatiCaricati = await caricaClassificaOpenF1(
+            let risultatiCaricati = await caricaClassificaOpenF1(
                 anno,
                 sessione,
                 sessioneProgrammata,
@@ -424,20 +431,19 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
             if (risultatiCaricati) {
                 return;
             }
-            await caricaTempiGiroOpenF1(
+            risultatiCaricati = await caricaTempiGiroOpenF1(
                 anno,
                 sessione,
                 sessioneProgrammata,
                 garaSelezionata,
                 tabella
             );
+            if (!risultatiCaricati) {
+                aggiungiMessaggio(tabella, "Nessun tempo disponibile per questa sessione.", 4);
+            }
         } catch (errore) {
             console.error("Errore nel caricamento dei risultati OpenF1:", errore);
-            aggiungiMessaggio(
-                tabella,
-                `${sessioneNome}: risultati non disponibili. Fonte alternativa: OpenF1. ${errore.message}${dettaglio}`,
-                4
-            );
+            aggiungiMessaggio(tabella, "Errore", 4);
         }
         return;
     }
@@ -452,6 +458,7 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
     }
 
     let dati = await recuperaDati(`/${anno}/${round}/${sessione}.json`);
+    const erroreJolpica = dati === null;
     let gara = dati?.RaceTable?.Races?.[0];
 
     let risultati = [];
@@ -483,15 +490,18 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
             }
         } catch (errore) {
             console.error("Errore nel caricamento dei risultati classificati OpenF1:", errore);
+            aggiungiMessaggio(tabella, "Errore", mostraPunti ? 5 : 4);
+            return;
         }
         aggiungiMessaggio(
             tabella,
-            "Risultati non disponibili: Jolpica ed OpenF1 non hanno restituito una classifica per questa sessione.",
+            erroreJolpica ? "Errore" : "Nessun risultato disponibile per questa sessione.",
             mostraPunti ? 5 : 4
         );
         return;
     }
 
+    impostaFonteRisultati("Jolpica");
     risultati.forEach(risultato => {
         let tempo = "N/D";
 

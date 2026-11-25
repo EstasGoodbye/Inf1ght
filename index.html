@@ -34,6 +34,11 @@
             <select id="stagione" onchange="aggiornaStagione()" aria-label="Seleziona la stagione">
                 <option>Caricamento...</option>
             </select>
+            <label class="selettore-stagione-header" for="lingua" id="etichettaLingua">Lingua</label>
+            <select id="lingua" aria-label="Seleziona la lingua">
+                <option value="it">Italiano</option>
+                <option value="en">English</option>
+            </select>
             <button id="cambiaTema" type="button" aria-pressed="false">Tema scuro</button>
         </div>
     </header>
@@ -41,7 +46,7 @@
     <main>
 
         <section id="home" class="pagina">
-            <h2>Benvenuto su F1 HUB</h2>
+            <h2>Benvenuto su INF1GHT</h2>
             <p>Il tuo punto di riferimento per la Formula 1.</p>
             <section class="home-weekend" aria-labelledby="titoloWeekendHome">
                 <div>
@@ -210,6 +215,7 @@
                 </thead>
                 <tbody id="risultatiGara"></tbody>
             </table>
+            <p id="fonteRisultatiGara" class="fonte-dati" hidden></p>
         </section>
         <section id="schedaPilota" class="pagina">
             <button id="tornaDaSchedaPilota" type="button">← Torna indietro</button>

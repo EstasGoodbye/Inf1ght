@@ -1,6 +1,7 @@
 import { recuperaCalendarioOpenF1, recuperaDati, recuperaOpenF1 } from "./api.js";
 import { creaElementoScuderia } from "./schedaPilota.js";
 import { apriDettaglioGara } from "./calendario.js";
+import { getLingua } from "./lingua.js";
 
 const FEED_NOTIZIE = "https://sport.sky.it/rss/sport.xml";
 const SEZIONE_NOTIZIE_F1 = "https://sport.sky.it/formula-1";
@@ -263,7 +264,7 @@ async function mostraOnThisDay() {
         collegamentoFonte.textContent = fonteEventi.etichetta;
         fonte.replaceChildren("Archivio storico consultato: ", collegamentoFonte, ".");
         titolo.textContent = usaDataProva
-            ? `Formula 1, nella storia · ${oggi.toLocaleDateString("it-IT", {
+            ? `Formula 1, nella storia · ${oggi.toLocaleDateString(getLingua() === "en" ? "en-GB" : "it-IT", {
                 day: "numeric",
                 month: "long"
             })} (prova)`
@@ -363,7 +364,7 @@ async function mostraWeekend(anno) {
     dettaglio.textContent =
         `${selezionato.gara.raceName} — ${selezionato.gara.Circuit.Location.locality}, ` +
         `${selezionato.gara.Circuit.Location.country} · ` +
-        `${dataLocale(selezionato.gara.date).toLocaleDateString("it-IT")}`;
+        `${dataLocale(selezionato.gara.date).toLocaleDateString(getLingua() === "en" ? "en-GB" : "it-IT")}`;
     pulsante.disabled = false;
     pulsante.onclick = () => apriDettaglioGara(anno, selezionato.gara);
 }
@@ -488,7 +489,7 @@ async function caricaNotizie() {
         notizieDisponibili = notizie;
         aggiornaElenchiNotizie(notizieDisponibili);
         const testoAggiornamento =
-            `Fonte: Sky Sport · aggiornato il ${new Date().toLocaleTimeString("it-IT", {
+            `Fonte: Sky Sport · aggiornato il ${new Date().toLocaleTimeString(getLingua() === "en" ? "en-GB" : "it-IT", {
                 hour: "2-digit",
                 minute: "2-digit"
             })}.`;

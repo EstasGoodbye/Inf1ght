@@ -1,7 +1,6 @@
 import { recuperaDati } from "./api.js";
 import { cambiaPagina } from "./navigazione.js";
 
-const cacheDati = new Map();
 const immaginiPiloti = new Map([
     ["franco_colapinto", "2026alpinefracol01right.avif"],
     ["pierre_gasly", "2026alpinepiegas01right.avif"],
@@ -74,20 +73,6 @@ function normalizzaNome(nome) {
         .replace(/[^a-z0-9]/g, "");
 }
 
-function recuperaDatiInCache(endpoint) {
-    if (!cacheDati.has(endpoint)) {
-        const richiesta = recuperaDati(endpoint);
-        cacheDati.set(endpoint, richiesta);
-        richiesta.then(dati => {
-            if (dati === null) {
-                cacheDati.delete(endpoint);
-            }
-        });
-    }
-
-    return cacheDati.get(endpoint);
-}
-
 export function creaElementoScuderia(nome, anno, constructorId = "") {
     const contenitore = document.createElement("span");
     contenitore.className = "scuderia-valore";
@@ -134,7 +119,7 @@ export function creaCollegamentoPilota(driver, anno, paginaRitorno) {
 }
 
 export async function creaCollegamentoPilotaOpenF1(pilota, anno, paginaRitorno) {
-    const datiPiloti = await recuperaDatiInCache(`/${anno}/drivers.json?limit=100`);
+    const datiPiloti = await recuperaDati(`/${anno}/drivers.json?limit=100`);
     const nomeOpenF1 = normalizzaNome(pilota.full_name);
     const cognomeOpenF1 = normalizzaNome(String(pilota.full_name || "").trim().split(/\s+/).pop());
     const piloti = datiPiloti?.DriverTable?.Drivers || [];
@@ -222,9 +207,9 @@ async function apriSchedaPilota(driver, anno, paginaRitorno) {
     document.getElementById("tornaDaSchedaPilota").onclick = () => cambiaPagina(paginaRitorno);
     cambiaPagina(sezione.id);
 
-    const classifica = await recuperaDatiInCache(`/${anno}/driverStandings.json`);
-    const datiGara = await recuperaDatiInCache(`/${anno}/drivers/${driver.driverId}/results.json?limit=100`);
-    const datiQualifica = await recuperaDatiInCache(`/${anno}/drivers/${driver.driverId}/qualifying.json?limit=100`);
+    const classifica = await recuperaDati(`/${anno}/driverstandings.json`);
+    const datiGara = await recuperaDati(`/${anno}/drivers/${driver.driverId}/results.json?limit=100`);
+    const datiQualifica = await recuperaDati(`/${anno}/drivers/${driver.driverId}/qualifying.json?limit=100`);
 
     const elementoClassifica = classifica?.StandingsTable?.StandingsLists?.[0]?.DriverStandings
         ?.find(elemento => elemento.Driver.driverId === driver.driverId);

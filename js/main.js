@@ -7,10 +7,13 @@ import { inizializzaLingua } from "./lingua.js";
 window.cambiaPagina = cambiaPagina;
 window.mostraClassifica = mostraClassifica;
 window.simulaMondiale = simulaMondiale;
-window.aggiornaStagione = async function () {
-    const selezioneStagione = document.getElementById("stagione");
-    const stagione = Number(selezioneStagione.value);
-    selezioneStagione.disabled = true;
+window.aggiornaStagione = async function (annoSelezionato) {
+    const selezioniStagione = document.querySelectorAll(".selettore-stagione");
+    const stagione = Number(annoSelezionato || selezioniStagione[0].value);
+    selezioniStagione.forEach(selezione => {
+        selezione.value = String(stagione);
+        selezione.disabled = true;
+    });
     try {
         await Promise.all([
             caricaClassifica(stagione),
@@ -20,19 +23,23 @@ window.aggiornaStagione = async function () {
             caricaHome(stagione)
         ]);
     } finally {
-        selezioneStagione.disabled = false;
+        selezioniStagione.forEach(selezione => {
+            selezione.disabled = false;
+        });
     }
 }
 
 function preparaSelettoreStagione() {
-    const selezione = document.getElementById("stagione");
+    const selezioniStagione = document.querySelectorAll(".selettore-stagione");
     const annoCorrente = new Date().getFullYear();
-    const opzioni = [];
-    for (let anno = annoCorrente + 1; anno >= 2020; anno -= 1) {
-        opzioni.push(new Option(String(anno), String(anno)));
-    }
-    selezione.replaceChildren(...opzioni);
-    selezione.value = String(annoCorrente);
+    selezioniStagione.forEach(selezione => {
+        const opzioni = [];
+        for (let anno = annoCorrente + 1; anno >= 2020; anno -= 1) {
+            opzioni.push(new Option(String(anno), String(anno)));
+        }
+        selezione.replaceChildren(...opzioni);
+        selezione.value = String(annoCorrente);
+    });
 }
 
 function configuraTema() {

@@ -24,61 +24,72 @@
         >
 
         <div class="azioni-header">
-            <nav>
+            <details class="impostazioni">
+                <summary>Impostazioni</summary>
+                <div class="contenuto-impostazioni">
+                    <label for="lingua">Lingua</label>
+                    <select id="lingua" aria-label="Seleziona la lingua">
+                        <option value="it">Italiano</option>
+                        <option value="en">English</option>
+                    </select>
+                    <button id="cambiaTema" type="button" aria-pressed="false">Tema scuro</button>
+                </div>
+            </details>
+        </div>
+    </header>
+
+    <div class="layout-sito">
+        <aside class="menu-laterale">
+            <nav aria-label="Navigazione principale">
                 <button onclick="cambiaPagina('home')">Home</button>
                 <button onclick="cambiaPagina('classifiche')">Classifiche</button>
                 <button onclick="cambiaPagina('calendario')">Calendario</button>
                 <button onclick="cambiaPagina('simulatore')">Simulatore</button>
             </nav>
-            <label class="selettore-stagione-header" for="stagione">Stagione</label>
-            <select id="stagione" onchange="aggiornaStagione()" aria-label="Seleziona la stagione">
-                <option>Caricamento...</option>
-            </select>
-            <label class="selettore-stagione-header" for="lingua" id="etichettaLingua">Lingua</label>
-            <select id="lingua" aria-label="Seleziona la lingua">
-                <option value="it">Italiano</option>
-                <option value="en">English</option>
-            </select>
-            <button id="cambiaTema" type="button" aria-pressed="false">Tema scuro</button>
-        </div>
-    </header>
+        </aside>
 
-    <main>
-
-        <section id="home" class="pagina">
-            <h2>Benvenuto su INF1GHT</h2>
-            <p>Il tuo punto di riferimento per la Formula 1.</p>
-            <section class="home-weekend" aria-labelledby="titoloWeekendHome">
-                <div>
-                    <h3 id="titoloWeekendHome">Prossimo weekend</h3>
-                    <p id="dettaglioWeekendHome" role="status">Caricamento calendario...</p>
-                </div>
-                <button id="shortcutWeekendHome" type="button" disabled>Apri weekend</button>
-            </section>
-
-            <section id="sezioneOnThisDay" class="on-this-day" aria-labelledby="titoloOnThisDay" hidden>
-                <h3 id="titoloOnThisDay">Formula 1, oggi nella storia</h3>
-                <div id="eventoOnThisDay" aria-live="polite">
-                    <p>Ricerca di eventi storici...</p>
-                </div>
-                <p id="fonteOnThisDay" class="fonte-dati"></p>
-            </section>
-
-            <div class="riepiloghi-classifica">
-                <section class="riepilogo-classifica">
-                    <h3>Top 3 piloti</h3>
-                    <ol id="topPilotiHome" class="classifica-home">
-                        <li>Caricamento classifica...</li>
-                    </ol>
+        <main>
+            <section id="home" class="pagina">
+                <h2>Benvenuto su INF1GHT</h2>
+                <p>Il tuo punto di riferimento per la Formula 1.</p>
+                <section class="home-weekend" aria-labelledby="titoloWeekendHome">
+                    <div>
+                        <h3 id="titoloWeekendHome">Prossimo weekend</h3>
+                        <p id="dettaglioWeekendHome" role="status">Caricamento calendario...</p>
+                    </div>
+                    <button id="shortcutWeekendHome" type="button" disabled>Apri weekend</button>
                 </section>
-                <section class="riepilogo-classifica">
-                    <h3>Top 3 costruttori</h3>
-                    <ol id="topCostruttoriHome" class="classifica-home">
-                        <li>Caricamento classifica...</li>
-                    </ol>
+
+                <button
+                    id="apriOnThisDay"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="sezioneOnThisDay"
+                    hidden
+                >Mostra la storia di oggi</button>
+                <section id="sezioneOnThisDay" class="on-this-day" aria-labelledby="titoloOnThisDay" hidden>
+                    <h3 id="titoloOnThisDay">Formula 1, oggi nella storia</h3>
+                    <div id="eventoOnThisDay" aria-live="polite">
+                        <p>Ricerca di eventi storici...</p>
+                    </div>
+                    <p id="fonteOnThisDay" class="fonte-dati"></p>
                 </section>
-            </div>
-            <p id="fonteClassificheHome" class="fonte-dati" role="status"></p>
+
+                <div class="riepiloghi-classifica">
+                    <section class="riepilogo-classifica">
+                        <h3>Top 3 piloti</h3>
+                        <ol id="topPilotiHome" class="classifica-home">
+                            <li>Caricamento classifica...</li>
+                        </ol>
+                    </section>
+                    <section class="riepilogo-classifica">
+                        <h3>Top 3 costruttori</h3>
+                        <ol id="topCostruttoriHome" class="classifica-home">
+                            <li>Caricamento classifica...</li>
+                        </ol>
+                    </section>
+                </div>
+                <p id="fonteClassificheHome" class="fonte-dati" role="status"></p>
 
             <section class="notizie-home" aria-labelledby="titoloNotizieHome">
                 <div class="intestazione-notizie">
@@ -224,6 +235,15 @@
         </section>
         <section id="classifiche" class="pagina">
             <h2>Classifiche</h2>
+            <div class="controllo-stagione">
+                <label for="stagioneClassifiche">Stagione</label>
+                <select
+                    class="selettore-stagione"
+                    id="stagioneClassifiche"
+                    onchange="aggiornaStagione(this.value)"
+                    aria-label="Seleziona la stagione"
+                ></select>
+            </div>
             <div class="selettore-classifica" aria-label="Tipo di classifica">
                 <button
                     type="button"
@@ -276,11 +296,21 @@
         <section id="calendario" class="pagina">
             <h2>Calendario</h2>
             <p>Calendario e risultati dei Gran Premi.</p>
+            <div class="controllo-stagione">
+                <label for="stagioneCalendario">Stagione</label>
+                <select
+                    class="selettore-stagione"
+                    id="stagioneCalendario"
+                    onchange="aggiornaStagione(this.value)"
+                    aria-label="Seleziona la stagione"
+                ></select>
+            </div>
             <p id="fonteCalendario"></p>
             <div id="listaGare"></div>
         </section>
 
-    </main>
+        </main>
+    </div>
 
     <script type="module" src="js/main.js"></script>
 

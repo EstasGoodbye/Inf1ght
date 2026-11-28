@@ -1,15 +1,27 @@
-const API_URL = "https://api.jolpi.ca/ergast/f1";
-const OPENF1_API_URL = "https://api.openf1.org/v1";
+const hostLocale = window.location.hostname;
+const hostSviluppoLocale = ["localhost", "127.0.0.1", "::1"].includes(hostLocale);
+const usaProxyVercel = window.location.protocol !== "file:" && (
+    hostLocale.endsWith(".vercel.app") ||
+    !hostSviluppoLocale ||
+    (hostSviluppoLocale && window.location.port === "3000")
+);
+const API_URL = usaProxyVercel
+    ? "/api/jolpi"
+    : "https://api.jolpi.ca/ergast/f1";
+const OPENF1_API_URL = usaProxyVercel
+    ? "/api/openf1"
+    : "https://api.openf1.org/v1";
 const openF1Cache = new Map();
 const classificaOpenF1Cache = new Map();
 const weekendOpenF1Cache = new Map();
+const datiCache = new Map();
 let codaRichiesteOpenF1 = Promise.resolve();
 let ultimaRichiestaOpenF1 = 0;
 
 export async function recuperaOpenF1(endpoint) {
     if (!openF1Cache.has(endpoint)) {
         const richiesta = codaRichiesteOpenF1.then(async () => {
-            const attesa = Math.max(0, 450 - (Date.now() - ultimaRichiestaOpenF1));
+            const attesa = Math.max(0, 2000 - (Date.now() - ultimaRichiestaOpenF1));
             if (attesa) {
                 await new Promise(resolve => window.setTimeout(resolve, attesa));
             }
@@ -352,7 +364,22 @@ function classificaVuota(dati, tipo) {
     return !Array.isArray(elenco) || elenco.length === 0;
 }
 
-export async function recuperaDati(endpoint) {
+export function recuperaDati(endpoint) {
+    if (!datiCache.has(endpoint)) {
+        const richiesta = caricaDati(endpoint);
+        datiCache.set(endpoint, richiesta);
+        richiesta.then(
+            dati => {
+                if (dati === null) datiCache.delete(endpoint);
+            },
+            () => datiCache.delete(endpoint)
+        );
+    }
+
+    return datiCache.get(endpoint);
+}
+
+async function caricaDati(endpoint) {
     const classificaRichiesta = tipoClassifica(endpoint);
 
     try {

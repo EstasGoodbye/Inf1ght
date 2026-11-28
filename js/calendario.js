@@ -246,6 +246,10 @@ export async function caricaCalendario(anno) {
         fonte.append("Calendario 2027 fornito da ", link, ".");
     } else {
         const dati = await recuperaDati(`/${anno}/races.json`);
+        if (dati === null) {
+            contenitore.textContent = "Impossibile caricare il calendario: verifica la connessione e riprova.";
+            return;
+        }
         gare = dati?.RaceTable?.Races || [];
     }
 
@@ -415,6 +419,14 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
                 .toLocaleString(getLingua() === "en" ? "en-GB" : "it-IT", { dateStyle: "long", timeStyle: "short" })
             : "";
         let dettaglio = orario ? ` Orario: ${orario} (ora locale).` : "";
+        if (Number(anno) < 2023) {
+            aggiungiMessaggio(
+                tabella,
+                "OpenF1 offre risultati storici a partire dalla stagione 2023.",
+                4
+            );
+            return;
+        }
         if (sessioneFutura) {
             aggiungiMessaggio(tabella, `${sessioneNome}: sessione non ancora disputata.${dettaglio}`, 4);
             return;
@@ -443,7 +455,12 @@ async function caricaRisultatiSessione(anno, round, sessione, garaSelezionata) {
             }
         } catch (errore) {
             console.error("Errore nel caricamento dei risultati OpenF1:", errore);
-            aggiungiMessaggio(tabella, "Errore", 4);
+            const dettaglioErrore = errore instanceof Error ? errore.message : String(errore);
+            aggiungiMessaggio(
+                tabella,
+                `Errore nel caricamento dei dati OpenF1. Dettaglio: ${dettaglioErrore}`,
+                4
+            );
         }
         return;
     }

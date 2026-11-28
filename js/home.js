@@ -154,6 +154,7 @@ async function mostraOnThisDay() {
     const titolo = document.getElementById("titoloOnThisDay");
     const contenitore = document.getElementById("eventoOnThisDay");
     const fonte = document.getElementById("fonteOnThisDay");
+    const pulsante = document.getElementById("apriOnThisDay");
     const dataProva = new URLSearchParams(window.location.search).get("onthisday");
     const partiData = dataProva?.match(/^(\d{2})-(\d{2})$/);
     const dataIndicata = partiData
@@ -176,6 +177,9 @@ async function mostraOnThisDay() {
     const giorno = String(oggi.getDate()).padStart(2, "0");
     const urlArchivio = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${mese}/${giorno}`;
     sezione.hidden = true;
+    pulsante.hidden = true;
+    pulsante.setAttribute("aria-expanded", "false");
+    pulsante.textContent = "Mostra la storia di oggi";
 
     try {
         const risposta = await fetch(
@@ -269,12 +273,13 @@ async function mostraOnThisDay() {
                 month: "long"
             })} (prova)`
             : "Formula 1, oggi nella storia";
-        sezione.hidden = false;
+        pulsante.hidden = false;
     } catch (errore) {
         console.error("Errore nel recupero degli eventi storici F1:", errore);
         contenitore.replaceChildren();
         fonte.replaceChildren();
         sezione.hidden = true;
+        pulsante.hidden = true;
     }
 }
 
@@ -513,7 +518,16 @@ async function caricaNotizie() {
 
 export async function caricaHome(anno) {
     const pulsanteAggiornamento = document.getElementById("aggiornaNotizieHome");
+    const pulsanteOnThisDay = document.getElementById("apriOnThisDay");
     pulsanteAggiornamento.onclick = caricaNotizie;
+    pulsanteOnThisDay.onclick = () => {
+        const aperta = pulsanteOnThisDay.getAttribute("aria-expanded") !== "true";
+        pulsanteOnThisDay.setAttribute("aria-expanded", String(aperta));
+        document.getElementById("sezioneOnThisDay").hidden = !aperta;
+        pulsanteOnThisDay.textContent = aperta
+            ? "Nascondi la storia di oggi"
+            : "Mostra la storia di oggi";
+    };
     if (!timerAggiornamentoNotizie) {
         timerAggiornamentoNotizie = window.setInterval(caricaNotizie, 15 * 60 * 1000);
     }

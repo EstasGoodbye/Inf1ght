@@ -76,12 +76,6 @@ nav {
     gap: 8px;
 }
 
-.selettore-stagione-header {
-    color: #f6f6f7;
-    font-size: 0.88rem;
-}
-
-#stagione,
 #lingua {
     min-width: 90px;
     min-height: 38px;
@@ -105,6 +99,61 @@ nav {
 
 #cambiaTema:hover {
     background: rgb(255 255 255 / 14%);
+}
+
+.impostazioni {
+    position: relative;
+}
+
+.impostazioni summary {
+    padding: 8px 12px;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 8px;
+    color: #f6f6f7;
+    background: rgb(255 255 255 / 7%);
+    font-weight: 650;
+    cursor: pointer;
+    list-style-position: inside;
+}
+
+.impostazioni summary:hover {
+    background: rgb(255 255 255 / 14%);
+}
+
+.contenuto-impostazioni {
+    position: absolute;
+    z-index: 6;
+    top: calc(100% + 10px);
+    right: 0;
+    display: grid;
+    gap: 10px;
+    width: min(240px, calc(100vw - 32px));
+    padding: 16px;
+    border: 1px solid var(--colore-bordo);
+    border-radius: 10px;
+    background: var(--colore-superficie);
+    box-shadow: var(--ombra-pannello);
+}
+
+.contenuto-impostazioni label {
+    margin: 0;
+    color: var(--colore-inchiostro);
+}
+
+.contenuto-impostazioni #lingua {
+    width: 100%;
+}
+
+.contenuto-impostazioni #cambiaTema {
+    width: 100%;
+    border-color: var(--colore-bordo);
+    color: var(--colore-inchiostro);
+    background: var(--colore-superficie-secondaria);
+    text-align: left;
+}
+
+.contenuto-impostazioni #cambiaTema:hover {
+    background: var(--colore-sfondo);
 }
 
 nav button,
@@ -131,10 +180,64 @@ nav button:focus-visible {
     background: rgb(255 255 255 / 9%);
 }
 
+.layout-sito {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1200px);
+    align-items: start;
+    gap: 24px;
+    width: min(1460px, calc(100% - 48px));
+    margin: 24px auto 64px;
+}
+
+.menu-laterale {
+    position: sticky;
+    top: 106px;
+    padding: 10px;
+    border: 1px solid var(--colore-bordo);
+    border-radius: 12px;
+    background: var(--colore-superficie);
+    box-shadow: var(--ombra-pannello);
+}
+
+.menu-laterale nav {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+.menu-laterale nav button {
+    width: 100%;
+    color: var(--colore-inchiostro);
+    text-align: left;
+}
+
+.menu-laterale nav button:hover,
+.menu-laterale nav button:focus-visible {
+    border-color: var(--colore-bordo);
+    background: var(--colore-superficie-secondaria);
+}
+
 main {
-    width: min(1200px, calc(100% - 40px));
-    min-height: calc(100vh - 82px);
-    margin: 32px auto 64px;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100vh - 130px);
+    margin: 0;
+}
+
+.controllo-stagione {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 22px;
+}
+
+.controllo-stagione label {
+    margin: 0;
+}
+
+.controllo-stagione select {
+    min-width: 110px;
 }
 
 .pagina {
@@ -365,6 +468,7 @@ button:focus-visible {
     gap: 8px;
 }
 
+#apriOnThisDay,
 #aggiornaNotizieHome,
 #mostraPiuNotizieHome,
 #tornaHomeNotizie {
@@ -380,6 +484,7 @@ button:focus-visible {
     cursor: pointer;
 }
 
+#apriOnThisDay:hover,
 #aggiornaNotizieHome:hover,
 #mostraPiuNotizieHome:hover,
 #tornaHomeNotizie:hover {
@@ -959,31 +1064,33 @@ tbody tr:last-child td {
         height: 58px;
     }
 
-    nav {
-        justify-content: center;
+    .layout-sito {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: calc(100% - 24px);
+        margin-top: 16px;
+    }
+
+    .menu-laterale {
+        position: static;
+        padding: 8px;
+    }
+
+    .menu-laterale nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 4px;
     }
 
-    nav button {
+    .menu-laterale nav button {
         min-height: 38px;
         padding: 7px 11px;
         font-size: 0.92rem;
-    }
-
-    .selettore-stagione-header {
-        margin-left: 4px;
-    }
-
-    #stagione,
-    #lingua,
-    #cambiaTema {
-        min-height: 36px;
-        font-size: 0.84rem;
+        text-align: center;
     }
 
     main {
-        width: min(100% - 24px, 1200px);
-        margin-top: 16px;
+        min-height: 0;
     }
 
     .pagina {
@@ -1090,6 +1197,7 @@ tbody tr:last-child td {
 }
 
 [data-tema="scuro"] #aggiornaNotizieHome,
+[data-tema="scuro"] #apriOnThisDay,
 [data-tema="scuro"] #mostraPiuNotizieHome,
 [data-tema="scuro"] #tornaHomeNotizie,
 [data-tema="scuro"] #dettaglioGara > button,
